@@ -66,7 +66,17 @@ function App() {
   }
 
   function handleDelete(id) {
+    const professional = professionals.find((p) => p.id === id);
+
+    if (!window.confirm(`Delete ${professional.name}?`)) {
+      return;
+    }
+
     setProfessionals((prev) => prev.filter((p) => p.id !== id));
+
+    if (editingId === id) {
+      setEditingId(null);
+    }
   }
 
   return (
