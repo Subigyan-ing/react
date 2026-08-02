@@ -2,8 +2,33 @@ import { useState } from "react";
 
 const EMPTY_FORM = { name: "", title: "", email: "", description: "" };
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(form) {
+  const errors = {};
+
+  if (form.name.trim() === "") {
+    errors.name = "Name is required";
+  }
+
+  if (form.title.trim().length < 3) {
+    errors.title = "Title must be at least 3 characters";
+  }
+
+  if (!EMAIL_PATTERN.test(form.email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+
+  if (form.description.trim().length < 20) {
+    errors.description = "Please write at least 20 characters";
+  }
+
+  return errors;
+}
+
 function ProfessionalForm({ onSubmit }) {
   const [form, setForm] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
 
   function handleChange(e) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -11,8 +36,17 @@ function ProfessionalForm({ onSubmit }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    const nextErrors = validate(form);
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
     onSubmit(form);
     setForm(EMPTY_FORM);
+    setErrors({});
   }
 
   return (
@@ -30,6 +64,7 @@ function ProfessionalForm({ onSubmit }) {
           value={form.name}
           onChange={handleChange}
         />
+        {errors.name ? <span className="form-error">{errors.name}</span> : null}
       </div>
 
       <div className="form-row">
@@ -43,6 +78,9 @@ function ProfessionalForm({ onSubmit }) {
           value={form.title}
           onChange={handleChange}
         />
+        {errors.title ? (
+          <span className="form-error">{errors.title}</span>
+        ) : null}
       </div>
 
       <div className="form-row">
@@ -57,6 +95,9 @@ function ProfessionalForm({ onSubmit }) {
           value={form.email}
           onChange={handleChange}
         />
+        {errors.email ? (
+          <span className="form-error">{errors.email}</span>
+        ) : null}
       </div>
 
       <div className="form-row">
@@ -71,6 +112,9 @@ function ProfessionalForm({ onSubmit }) {
           value={form.description}
           onChange={handleChange}
         />
+        {errors.description ? (
+          <span className="form-error">{errors.description}</span>
+        ) : null}
       </div>
 
       <div className="form-actions">
