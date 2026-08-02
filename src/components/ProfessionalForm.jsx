@@ -1,7 +1,5 @@
 import { useState } from "react";
 
-const EMPTY_FORM = { name: "", title: "", email: "", description: "" };
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validate(form) {
@@ -26,8 +24,8 @@ function validate(form) {
   return errors;
 }
 
-function ProfessionalForm({ onSubmit }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+function ProfessionalForm({ initialValues, isEditing, onSubmit, onCancel }) {
+  const [form, setForm] = useState(initialValues);
   const [errors, setErrors] = useState({});
 
   function handleChange(e) {
@@ -45,13 +43,15 @@ function ProfessionalForm({ onSubmit }) {
     }
 
     onSubmit(form);
-    setForm(EMPTY_FORM);
+    setForm(initialValues);
     setErrors({});
   }
 
   return (
     <form className="professional-form" onSubmit={handleSubmit} noValidate>
-      <h2 className="form-title">Add a professional</h2>
+      <h2 className="form-title">
+        {isEditing ? "Edit professional" : "Add a professional"}
+      </h2>
 
       <div className="form-row">
         <label className="form-label" htmlFor="name">
@@ -119,8 +119,14 @@ function ProfessionalForm({ onSubmit }) {
 
       <div className="form-actions">
         <button type="submit" className="btn btn-primary">
-          Add Professional
+          {isEditing ? "Save Changes" : "Add Professional"}
         </button>
+
+        {isEditing ? (
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+        ) : null}
       </div>
     </form>
   );

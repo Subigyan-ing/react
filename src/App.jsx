@@ -30,19 +30,39 @@ const SEED_PROFESSIONALS = [
   },
 ];
 
+const EMPTY_FORM = { name: "", title: "", email: "", description: "" };
+
 function App() {
   const [professionals, setProfessionals] = useState(SEED_PROFESSIONALS);
   const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState(null);
 
   const visible = professionals.filter((p) =>
     p.name.toLowerCase().includes(query.toLowerCase()),
   );
 
+  const editing = professionals.find((p) => p.id === editingId);
+
   function handleSubmit(values) {
-    setProfessionals((prev) => [
-      ...prev,
-      { ...values, id: crypto.randomUUID() },
-    ]);
+    if (editingId) {
+      setProfessionals((prev) =>
+        prev.map((p) => (p.id === editingId ? { ...p, ...values } : p)),
+      );
+    } else {
+      setProfessionals((prev) => [
+        ...prev,
+        { ...values, id: crypto.randomUUID() },
+      ]);
+    }
+    setEditingId(null);
+  }
+
+  function handleEdit(professional) {
+    setEditingId(professional.id);
+  }
+
+  function handleCancel() {
+    setEditingId(null);
   }
 
   function handleDelete(id) {
@@ -63,7 +83,13 @@ function App() {
           aria-label="Search professionals by name"
         />
 
-        <ProfessionalForm onSubmit={handleSubmit} />
+        <ProfessionalForm
+          key={editingId === null ? "new" : editingId}
+          initialValues={editing ? editing : EMPTY_FORM}
+          isEditing={editingId !== null}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
 
         {visible.length === 0 ? (
           <p className="state-message">No professionals found</p>
@@ -73,6 +99,7 @@ function App() {
               <ProfessionalCard
                 key={professional.id}
                 professional={professional}
+                onEdit={handleEdit}
                 onDelete={handleDelete}
               />
             ))}

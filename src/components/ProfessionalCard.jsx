@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function ProfessionalCard({ professional, onDelete }) {
+function ProfessionalCard({ professional, onEdit, onDelete }) {
   const [expanded, setExpanded] = useState(false);
 
   function handleContact() {
@@ -30,7 +30,11 @@ function ProfessionalCard({ professional, onDelete }) {
         <button type="button" className="btn" onClick={handleContact}>
           Contact
         </button>
-        <button type="button" className="btn">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => onEdit(professional)}
+        >
           Edit
         </button>
         <button
