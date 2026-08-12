@@ -1,6 +1,7 @@
 import "./App.css";
 import ProfessionalCard from "./components/ProfessionalCard";
 import ProfessionalForm from "./components/ProfessionalForm";
+import { useState } from "react";
 
 const SEED_PROFESSIONALS = [
   {
@@ -30,6 +31,50 @@ const SEED_PROFESSIONALS = [
 ];
 
 function App() {
+  const [professionals, setProfessionals] = useState(SEED_PROFESSIONALS);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const editingProfessional =
+    professionals.find((professional) => professional.id === editingId) ?? null;
+
+  function handleDeleteProfessional(id) {
+    if (id === editingId) {
+      setEditingId(null);
+    }
+    setProfessionals((prevProfessionals) =>
+      prevProfessionals.filter((professional) => professional.id !== id)
+    );
+  }
+
+  function handleAddProfessional(newProfessional) {
+    setProfessionals((prevProfessionals) => [
+      ...prevProfessionals,
+      newProfessional,
+    ]);
+  }
+
+  function handleUpdateProfessional(updatedProfessional) {
+    setProfessionals((prevProfessionals) =>
+      prevProfessionals.map((professional) =>
+        professional.id === updatedProfessional.id
+          ? updatedProfessional
+          : professional
+      )
+    );
+  }
+
+  function handleStartEdit(professional) {
+    setEditingId(professional.id);
+  }
+
+  function handleCancelEdit() {
+    setEditingId(null);
+  }
+
+  const filteredProfessionals = professionals.filter((professional) =>
+    professional.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="main-page">
       <h1 className="page-title">Search Professionals</h1>
@@ -38,17 +83,26 @@ function App() {
         <input
           className="search-input"
           type="search"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search by name…"
           aria-label="Search professionals by name"
         />
 
-        <ProfessionalForm />
+        <ProfessionalForm
+          onAdd={handleAddProfessional}
+          onSave={handleUpdateProfessional}
+          editingProfessional={editingProfessional}
+          onCancel={handleCancelEdit}
+        />
 
         <div className="professional-cards-container">
-          {SEED_PROFESSIONALS.map((professional) => (
+          {filteredProfessionals.map((professional) => (
             <ProfessionalCard
               key={professional.id}
               professional={professional}
+              onDelete={handleDeleteProfessional}
+              onEdit={handleStartEdit}
             />
           ))}
         </div>
